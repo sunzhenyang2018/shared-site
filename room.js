@@ -123,29 +123,44 @@ function windowFrame(scene) {
   wall.map.repeat.set(4,2)
   box(scene,wall,3.24,5,.1,-1.50,.64,-.753)
   box(scene,wall,2.9,1,.1,1.57,-.38,-.753)
+  box(scene,wall,2.9,1.84,.1,1.57,2.22,-.753)
   box(scene,wall,4,5,.1,-1.20,.64,-.2).rotation.y=PI/2
-  box(scene,wall,4,3,.1,1.45,.43,1.32).rotation.y=PI/2
+  box(scene,wall,4,5,.1,1.45,.64,1.27).rotation.y=PI/2
   const win=group(scene,0,0,-.70)
   const cream=0xc3b79d
-  box(win,cream,2.1,.034,.194,1.135,.126,.05,.004)
-  box(win,trim,2,.032,.066,1.13,.097,.05)
-  for(const x of [.138,.997,1.73]){
-    box(win,cream,.047,1.5,.10,x,.89,.014,.002)
-    box(win,0x433e36,.056,1.5,.026,x,.89,-.037)
+  box(win,cream,1.33,.034,.194,.748,.126,.05,.004)
+  box(win,trim,1.30,.032,.066,.75,.097,.05)
+  for(const x of [.138,.997,1.377]){
+    box(win,cream,.047,1.17,.10,x,.725,.014,.002)
+    box(win,0x433e36,.056,1.17,.026,x,.725,-.037)
   }
-  box(win,0x52483e,2,.03,.066,1.15,.162,.008)
+  box(win,0x52483e,1.26,.03,.066,.77,.162,.008)
+  // Close the top of the opening behind the blind's headrail.
+  box(win,cream,1.31,.068,.13,.75,1.311,.015,.003)
+  box(win,0xcaba97,1.30,.062,.082,.75,1.324,.096,.004)
   for(let i=0;i<15;i++) {
-    const slat=box(win,0xd5c9a9,1.91,.005,.066,1.06,.655+.045*i,.084,.001)
+    const slat=box(win,0xd5c9a9,1.29,.005,.066,.75,.655+.045*i,.084,.001)
     slat.rotation.x=-.44
   }
   for(const x of [.225,.889,1.147]){
-    bar(win,cream,.002,[x,.631,.114],[x,1.4,.114])
+    bar(win,cream,.002,[x,.631,.114],[x,1.314,.114])
   }
   bar(win,cream,.0014,[.84,.699,.107],[.84,.328,.107])
   cyl(win,trim,.006,.034,.84,.321,.107,.003)
   const sky=new T.MeshBasicMaterial({fog:false})
   sky.color.multiplyScalar(1.24)
-  const view=plane(scene,sky,7.20,4.56,1.022,.173,-2.63)
+  // Show the photograph once. Extend its outer edges to cover oblique views
+  // while keeping the centre of the skyline and the CN Tower at their scale.
+  const panorama=new T.PlaneGeometry(2.4,1.52,20,20)
+  const {position,uv}=panorama.attributes
+  for(let i=0;i<position.count;i++){
+    const u=uv.getX(i),v=uv.getY(i)
+    const left=Math.max(0,(.1-u)/.1),right=Math.max(0,(u-.7)/.3)
+    position.setX(i,position.getX(i)-left*1.1+right*right*1.45)
+    if(v===1)position.setY(i,2.9)
+    if(v===0)position.setY(i,-1.4)
+  }
+  const view=add(scene,new T.Mesh(panorama,sky),1.022,.173,-2.63)
   return {win,view}
 }
 

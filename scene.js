@@ -58,6 +58,12 @@ function projectDisplay(display, camera, anchor, width, height) {
   }
   display.style.transform='matrix3d('+m.join(',')+')'
   display.style.visibility=m[15]>.02?'visible':'hidden'
+  // Keep the explore button and drag instruction clear of the taskbar.
+  const leftW=m[7]*580+m[15],rightW=leftW+m[3]*800
+  const baseX=m[4]*580+m[12],baseY=m[5]*580+m[13]
+  const bottom=Math.max(baseY/leftW,(baseY+m[1]*800)/rightW)
+  const overHints=baseX/leftW<width/2+265 && (baseX+m[0]*800)/rightW>0
+  display.classList.toggle('low-screen',bottom>height-90 && overHints)
 }
 
 export async function studio(canvas,display) {
@@ -79,9 +85,7 @@ export async function studio(canvas,display) {
   const [{makeCollection},sky]=await Promise.all([import('./collection.js'),photo,artwork.decode()])
   view.material.map=sky
   sky.colorSpace=T.SRGBColorSpace
-  sky.wrapS=sky.wrapT=T.MirroredRepeatWrapping
-  sky.repeat.set(3,3)
-  sky.offset.set(-1,-1)
+  sky.wrapS=sky.wrapT=T.ClampToEdgeWrapping
   Object.assign(objects,makeCollection(scene,artwork))
   for(const [key,obj] of Object.entries(objects)) obj.userData.target=key
   const picker=new T.Raycaster()
@@ -148,9 +152,6 @@ export async function studio(canvas,display) {
       toAim.set(px*.031+pan,.208-py*.021+tilt,0)
       desiredHeight=vertical ? Math.max(.98,.635/aspect) : Math.max(.715,Math.min(.998,1.6/aspect))
     }
-    // The window picture follows only the projection change on narrow screens.
-    const skyX=aspect<1.2 && !focus ? .506 : 1.022
-    view.position.x+=(skyX-view.position.x)*(initial||reduced.matches?1:1-Math.exp(-delta*7))
     const k=(initial||reduced.matches)?1:1-Math.exp(-delta*8.5)
     if(steady&&!initial&&!focus){
       toPos.copy(position)
@@ -160,6 +161,12 @@ export async function studio(canvas,display) {
     if(!moving&&!dirty&&!initial&&(reduced.matches||focus||now-rendered<95))return
     position.lerp(toPos,k);aim.lerp(toAim,k)
     height+=(desiredHeight-height)*k
+    // Keep the natural centre of the photograph in frame in the close-up.
+    const atWindow=focus==='window'
+    const skyX=atWindow ? .76 : aspect<1.2 && !focus ? .506 : 1.022
+    view.position.x+=(skyX-view.position.x)*k
+    view.position.y+=((atWindow ? .05 : .173)-view.position.y)*k
+    view.scale.setScalar(view.scale.x+((atWindow ? 1.57 : 1)-view.scale.x)*k)
     camera.position.copy(position);camera.lookAt(aim)
     camera.fov=2*Math.atan(height*.5/position.distanceTo(aim))*180/Math.PI
     camera.updateProjectionMatrix()

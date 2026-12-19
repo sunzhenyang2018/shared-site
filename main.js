@@ -56,7 +56,7 @@ function navigation(){
     hint.title=focusId==='records'?'Listen on Apple Music':'View book'
   }else{
     hint.title='Choose an object'
-    hint.innerHTML='<svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v5"/></svg>'+'Explore the desk'
+    hint.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Explore the desk'
   }
 }
 function focus(id,object=''){
