@@ -87,6 +87,7 @@ export async function studio(canvas,display) {
   const picker=new T.Raycaster()
   const ray=new T.Vector2()
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+  const coarse=matchMedia('(any-pointer: coarse)')
   let w=1,h=1,aspect=1, focus='', pan=0,tilt=0, desiredHeight=1
   let px=0,py=0,position=V(),aim=V(),height=1,initial=true, dirty=true,steady=false
   const toPos=V(),toAim=V()
@@ -110,8 +111,19 @@ export async function studio(canvas,display) {
     for(const pick of picker.intersectObjects(scene.children,true)){
       if(pick.object.isSprite || pick.object.isPoints || !pick.object.material.depthWrite)continue
       const id=nameOf(pick.object)
-      return id?{id:id==='view'?'window':id,mesh:pick.object,point:pick.point}:null
+      if(id && (focus!=='bass' || id==='bass')){
+        return {id:id==='view'?'window':id,mesh:pick.object,point:pick.point}
+      }
+      break
     }
+    // In the room, real hits on other props take priority over the bass margin.
+    if(!focus || focus==='bass'){
+      const pixels=focus ? (coarse.matches ? 48 : 36) : 16
+      const margin=pixels*height/h
+      const point=objects.bass.userData.edgePoint(picker.ray,margin)
+      if(point)return {id:'bass',mesh:objects.bass,point}
+    }
+    return null
   }
   // The computer clock is in Toronto. The paper calendar follows this device.
   // Check even when the camera is resting or reduced motion is enabled.

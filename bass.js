@@ -210,6 +210,25 @@ export function makeBass() {
   ]);
   const boardBounds = [-33, 333, 66, 600];
   add(slab(board, 24, 9.5, .6, boardBounds), bone, maple(boardBounds, envMap, false));
+  // Reuse the instrument's contours for forgiving picking around narrow parts.
+  const edges = [];
+  for (const [shape, z] of [[body, .022], [board, .034], [head, .024]]) {
+    const points = shape.getPoints(6).map(p => new THREE.Vector3(p.x / 1000, p.y / 1000, z));
+    for (let i = 1; i < points.length; i++) edges.push([points[i - 1], points[i]]);
+  }
+  bass.userData.edgePoint = (ray, margin) => {
+    const localRay = ray.clone().applyMatrix4(new THREE.Matrix4().copy(bass.matrixWorld).invert());
+    const candidate = new THREE.Vector3(), closest = new THREE.Vector3();
+    let best = margin * margin;
+    for (const [a, b] of edges) {
+      const distance = localRay.distanceSqToSegment(a, b, undefined, candidate);
+      if (distance < best) {
+        closest.copy(candidate);
+        best = distance;
+      }
+    }
+    return best < margin * margin ? bass.localToWorld(closest) : null;
+  };
   box(0, nut, 34, 39, 4, 4, bone);
   let previous = nut;
   for (let i = 1; i <= 20; i++) {
@@ -258,6 +277,8 @@ export function makeBass() {
     rod([bx, 44, 28], [bx, by, 28], 1.7, shadow);
     for (const side of [-1, 1]) disk(bx + side * 5, by, 35.2, 1.3, 2, shadow);
     // Cloverleaf keys and inline winding posts.
+    edges.push([new THREE.Vector3(tx, ty, 0).multiplyScalar(.001),
+      new THREE.Vector3(tx - 56, ty + 13, 0).multiplyScalar(.001)]);
     disk(tx, ty, 4, 11, 9, shadow);
     rod([tx, ty, 1], [tx - 34, ty + 8, 1], 3.7);
     add(slab(key, 0, 2, .7).rotateZ(-.218).translate(tx - 33, ty + 7.5, 0), chrome, metal);

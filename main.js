@@ -201,6 +201,10 @@ function activate(pick){
 canvas.onpointerdown=e=>{
   if(!world||e.button!==0||!e.isPrimary)return
   drag={x:e.clientX,y:e.clientY,moved:false}
+  if(focusId==='bass'){
+    const pick=world.hit(e.clientX,e.clientY)
+    if(pick?.id==='bass')drag.bassPick=pick
+  }
   canvas.setPointerCapture(e.pointerId)
 }
 canvas.onpointermove=e=>{
@@ -231,7 +235,7 @@ canvas.onpointerleave=()=>{cursor.hidden=true}
 canvas.onpointercancel=()=>{drag=null}
 canvas.onpointerup=e=>{
   if(!drag)return
-  if(!drag.moved)activate(world.hit(e.clientX,e.clientY))
+  if(!drag.moved)activate(drag.bassPick ?? world.hit(e.clientX,e.clientY))
   drag=null
 }
 document.addEventListener('keydown',e=>{
