@@ -1,15 +1,49 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Our site</title>
-<link rel="stylesheet" href="style.css">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#191713">
+<title>Zhenyang Sun · Computational Neuroscience</title>
+<meta name="description" content="Zhenyang Sun’s desk in Toronto. Explore my work in computational neuroscience, education, and music.">
+<link rel="stylesheet" href="./style.css">
+<link rel="preload" href="./assets/jersey-10.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="./assets/computer.svg" type="image/svg+xml">
 </head>
 <body>
-<main>
-<h1>Our site</h1>
-<p>This is a starter page. Edit <code>index.html</code> to change it.</p>
-</main>
+  <main>
+    <canvas id="room" aria-label="Three-dimensional studio desk"></canvas>
+    <section id="crt" aria-label="Computer">
+      <canvas width="400" height="290" id="wallpaper"></canvas>
+      <header id="welcome">
+        <h1>Zhenyang Sun</h1>
+        <p id="role">Computational Neuroscience</p>
+      </header>
+      <nav id="files" aria-label="Files"></nav>
+      <section id="file" hidden>
+        <div class="title-bar"><span id="file-icon"></span><strong id="file-title"></strong><button id="close" aria-label="Close">×</button></div>
+        <article tabindex="0"></article>
+      </section>
+      <div id="start-menu" hidden></div>
+      <footer>
+        <button id="start" aria-expanded="false"><img src="./assets/computer.svg" alt=""><span>Start</span></button>
+        <span id="task"></span>
+        <div id="tray"><button id="audio-tray"></button><time></time></div>
+      </footer>
+    </section>
+    <div class="vignette"></div>
+    <div id="hud">
+      <button id="music"></button>
+      <button id="fullscreen" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/></svg></button>
+    </div>
+    <div id="reticle" hidden></div>
+    <div id="caption" role="status"></div>
+    <button id="return" hidden></button>
+    <button id="hint"></button>
+    <nav id="quick" hidden aria-label="Explore"></nav>
+    <div id="loading"><img src="./assets/computer.svg" alt="">Zhenyang Sun</div>
+    <noscript><a href="https://sites.google.com/view/zhenyangsun/home">Zhenyang Sun · Academic homepage</a></noscript>
+  </main>
+  <script type="module" src="./main.js"></script>
 </body>
 </html>
