@@ -1,7 +1,7 @@
 import * as T from './vendor/three.module.min.js'
 import { lightPass } from './light-pass.js'
 import { V, add, bar, cord, shade, computer, lamp } from './models.js'
-import { room, lighting, speakers, coffee } from './room.js'
+import { room, lighting, speakers, coffee, poster } from './room.js'
 import { makeKeyboard, makeMouse } from './input.js'
 import { makeSynth, makePedal } from './instruments.js'
 import { makeBass } from './bass.js'
@@ -40,7 +40,8 @@ const focusPositions={
   bass:[[-1.066,.569,.372],[-.923,.552,-.498],.56],
   books:[[.404,.301,.449],[.616,.112,-.178],.535],
   records:[[.438,.456,.325],[.529,.005,.146],.49],
-  window:[[.55,.473,.118],[.599,.357,-.74],.809]
+  window:[[.55,.473,.118],[.599,.357,-.74],.809],
+  poster:[[.84,.30,-.16],[1.4,.30,-.16],.47]
 }
 
 // Project the monitor's four corners with the exact scene camera. This keeps text
@@ -57,9 +58,10 @@ function projectDisplay(display, camera, anchor, width, height) {
     m[i+2]=i===8?1:0
   }
   display.style.transform='matrix3d('+m.join(',')+')'
-  display.style.visibility=m[15]>.02?'visible':'hidden'
   // Keep the explore button and drag instruction clear of the taskbar.
   const leftW=m[7]*580+m[15],rightW=leftW+m[3]*800
+  // Hide the display unless all four corners are in front of the camera.
+  display.style.visibility=Math.min(m[15],m[15]+m[3]*800,leftW,rightW)>.02?'visible':'hidden'
   const baseX=m[4]*580+m[12],baseY=m[5]*580+m[13]
   const bottom=Math.max(baseY/leftW,(baseY+m[1]*800)/rightW)
   const overHints=baseX/leftW<width/2+265 && (baseX+m[0]*800)/rightW>0
@@ -75,6 +77,7 @@ export async function studio(canvas,display) {
   const scene=new T.Scene()
   const camera=new T.PerspectiveCamera(45,1,.009,16)
   const photo=new T.TextureLoader().loadAsync('./assets/toronto.jpg')
+  const sheet=new T.TextureLoader().loadAsync('./assets/poster-cns2026.jpg')
   const {win,view,updateCalendar}=room(scene)
   const {pc,screen,note}=computer(scene)
   const lampModel=lamp(scene)
@@ -82,11 +85,11 @@ export async function studio(canvas,display) {
   const objects={window:win,view,pc,note,lamp:lampModel.p,speaker:speakers(scene),coffee:coffee(scene),...equipment(scene)}
   const artwork=new Image()
   artwork.src='./assets/artwork.jpg'
-  const [{makeCollection},sky]=await Promise.all([import('./collection.js'),photo,artwork.decode()])
+  const [{makeCollection},sky,posterMap]=await Promise.all([import('./collection.js'),photo,sheet,artwork.decode()])
   view.material.map=sky
   sky.colorSpace=T.SRGBColorSpace
   sky.wrapS=sky.wrapT=T.ClampToEdgeWrapping
-  Object.assign(objects,makeCollection(scene,artwork))
+  Object.assign(objects,makeCollection(scene,artwork),{poster:poster(scene,posterMap)})
   for(const [key,obj] of Object.entries(objects)) obj.userData.target=key
   const picker=new T.Raycaster()
   const ray=new T.Vector2()
@@ -144,7 +147,7 @@ export async function studio(canvas,display) {
     if(focus) {
       const [pos,target,span]=focusPositions[focus]
       toPos.set(...pos);toAim.set(...target)
-      desiredHeight=Math.max(span/aspect,focus==='screen' ? .37 : focus==='bass' ? 1.30 : focus==='window' ? .586 : .52)
+      desiredHeight=Math.max(span/aspect,focus==='screen' ? .37 : focus==='bass' ? 1.30 : focus==='window' ? .586 : focus==='poster' ? .70 : .52)
     } else {
       const vertical=aspect<1.20
       const lean=vertical ? .011 : .023

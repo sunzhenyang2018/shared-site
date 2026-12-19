@@ -199,6 +199,23 @@ export function room(scene) {
   return {win,view,updateCalendar}
 }
 
+// The conference poster hangs on the right-hand wall, whose surface is x = 1.4.
+export function poster(scene,map) {
+  const h=.56,w=h*map.image.width/map.image.height
+  const p=group(scene,1.3975,.325,-.16,-PI/2)
+  map.colorSpace=T.SRGBColorSpace
+  map.anisotropy=8
+  box(p,0xf2efe6,w,h,.002,0,0,0)
+  plane(p,printed(map,{roughness:.6}),w,h,0,0,.0015)
+  for(const x of [-1,1])for(const y of [-1,1]){
+    const tape=plane(p,material(0xe6d7a4,{transparent:true,opacity:.8}),.05,.017,x*(w/2+.002),y*(h/2+.002),.003)
+    tape.rotation.z=-x*y*PI/4
+  }
+  // A little bounce light, so the sheet stays legible on the shaded wall.
+  add(p,new T.PointLight(0xfff0d8,.62,1.5,1.2),0,.12,.62)
+  return p
+}
+
 export function speakers(scene) {
   const speaker=group(scene,.353,.002,-.376,-.208)
   shade(speaker,0,0,.29,.32)

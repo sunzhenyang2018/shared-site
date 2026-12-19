@@ -2,7 +2,7 @@ import { profile } from './profile.js'
 
 const $=q=>document.querySelector(q)
 const names={
-  about:'About Me',research:'Research',education:'Education',contact:'Contact'
+  about:'About Me',research:'Research',education:'Education',teaching:'Teaching',contact:'Contact'
 }
 
 function wallpaper(c) {
@@ -72,6 +72,16 @@ function icon(name) {
       rect('#ffe883',x+3,y+1,1,7);rect('#ffe883',x+5,y+1,1,7)
       rect('#ffffffaa',x+1,y+1,20,1)
     }
+  } else if(name==='teaching'){
+    // A chalkboard with a plotted curve, on an easel.
+    rect(black,6,24,3,7);rect(black,23,24,3,7)
+    frame(1,4,30,21,'#b8793f');rect('#e0a864',2,5,28,1)
+    frame(3,7,26,15,'#23594c')
+    for(let i=0;i<9;i++)rect('#8fc7ae',6,9+i,1,1)
+    rect('#8fc7ae',6,18,13,1)
+    for(const [x,y] of [[7,17],[8,16],[9,14],[10,12],[11,10],[12,10],[13,11],[14,13],[15,15],[16,16],[17,17]])rect(white,x,y,1,2)
+    rect('#ffd554',21,10,5,1);rect('#ffd554',21,13,4,1);rect('#ffd554',21,16,5,1)
+    rect(white,20,22,5,1)
   } else {
     frame(2,7,28,20,'#ffefc8')
     rect('#cdc2ad',3,25,26,1);rect(white,3,8,26,2)

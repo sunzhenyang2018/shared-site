@@ -9,13 +9,14 @@ const touch=matchMedia('(pointer:coarse)').matches
 let world,focusId='',lit=true,captionTimer,coffeeCount=0,selected='',drag,experiment=false
 const labels={
   note:'Sticky note',screen:'Computer',synth:'Synthesizer',bass:'Bass guitar',
-  books:'Art books',records:'CDs',window:'Toronto',
+  books:'Art books',records:'CDs',window:'Toronto',poster:'Conference poster',
   speaker:'Studio monitor',coffee:'Coffee',lamp:'Desk lamp',
   drive:'Overdrive',delay:'Tape echo',
   kojima:'Hideo Kojima',ghost:'Ghost in the Shell',
   oys:'Omnipotent Youth Society',muse:'Muse'
 }
 const library={
+  poster:{title:'Universal rules for growing artificial astrocytes',url:'./assets/poster-cns2026.pdf',action:'Open PDF',hint:'Open the full poster'},
   kojima:{title:'The Art of Death Stranding',url:'https://titanbooks.com/70207-the-art-of-death-stranding-ultra-limited-edition/'},
   ghost:{title:'Ghost in the Shell · Archives',url:'https://comic.mag-garden.co.jp/mgnbooks/mediamix_books/ghostintheshell-archives/'},
   oys:{title:'Omnipotent Youth Society · Inside the Cable Temple',url:'https://music.apple.com/us/album/1545534900'},
@@ -52,8 +53,8 @@ function navigation(){
   crt.inert=!!focusId&&!screen
   hint.hidden=document.body.classList.contains('flat')||!!focusId&&!library[selected]
   if(library[selected]){
-    hint.textContent=library[selected].title+' · '+(focusId==='records'?'Listen':'Publisher')
-    hint.title=focusId==='records'?'Listen on Apple Music':'View book'
+    hint.textContent=library[selected].title+' · '+(library[selected].action||(focusId==='records'?'Listen':'Publisher'))
+    hint.title=library[selected].hint||(focusId==='records'?'Listen on Apple Music':'View book')
   }else{
     hint.title='Choose an object'
     hint.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Explore the desk'
@@ -87,10 +88,10 @@ function leave(){
   canvas.style.cursor='default'
 }
 $('#fullscreen').title='Full screen'
-for(const id of ['screen','window','synth','bass','books','records']){
+for(const id of ['screen','poster','window','synth','bass','books','records']){
   const button=document.createElement('button')
   button.textContent=name(id)
-  button.onclick=()=>focus(id)
+  button.onclick=()=>focus(id,id==='poster'?id:'')
   quick.append(button)
 }
 navigation()
