@@ -18,7 +18,8 @@ export function profile(id) {
       return `
         <h2>Neural modelling</h2>
         <p>${link(paper, 'How currents balance to produce theta resonance in a simplified OLM cell model')}</p>
-        <p><small>Zhenyang Sun and colleagues · Frontiers in Neural Circuits · 2023</small></p>
+        <p><small>Zhenyang Sun, David Crompton, Milad Lankarany, and Frances K. Skinner<br>
+          <em>Frontiers in Neural Circuits</em> · 2023</small></p>
         <h3>Conference posters</h3>
         <ul>
           <li><strong>2023</strong> · Generating branching models of astrocytes. International Astrocyte School, Bertinoro, Italy.</li>
